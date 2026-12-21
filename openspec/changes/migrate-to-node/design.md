@@ -117,6 +117,8 @@ Timestamps are parsed with `DateTime.fromFormat(s, 'dd.MM.yy HH:mm:ss', { zone: 
 ### FTP: `basic-ftp`, one connection per import, downloads into memory
 Files are a few hundred KB at most. Each is downloaded into a buffer and decoded with `buffer.toString('latin1')`. Errors on one file are caught per file. There is a 30 s socket timeout per operation, so a hanging server fails that installation's import instead of blocking it forever. The connection test reuses the same source code path.
 
+Encoding note, found in the side-by-side run (task 14.1): the Python FTP path read files with `ftplib`'s default encoding, which is UTF-8 since Python 3.9, while its local path used ISO-8859-1. A `base_vars.js` with an umlaut encoded as ISO-8859-1 therefore crashed the old FTP import with a `UnicodeDecodeError`. The port reads ISO-8859-1 on both paths. For files without such bytes both versions write identical points: the run over `tests/assets` and `tests/pdc_test` matched in measurement, tags, time, field value and type (1,462 and 15,752 field values).
+
 ### InfluxDB: `@influxdata/influxdb-client` (official v2 client)
 - The last-record Flux query is the same as in Python.
 - Points are built explicitly: `floatField` for Pac/Eday/Pdc/Udc/PacMax and `intField` for temperature, so field types match what Python wrote and Influx does not reject them as type conflicts.

@@ -160,6 +160,16 @@ describe("status and manual import", () => {
     await t.close();
   });
 
+  test("invalid JSON is 400", async () => {
+    const res = await t.api({
+      method: "POST",
+      url: "/api/installations",
+      headers: { "content-type": "application/json" },
+      payload: "{nope",
+    });
+    expect(res.statusCode).toBe(400);
+  });
+
   test("202, 409 and status shape", async () => {
     const { id } = (
       await t.api({
@@ -171,7 +181,13 @@ describe("status and manual import", () => {
     const first = await t.api({ method: "POST", url: `/api/installations/${id}/import` });
     expect(first.statusCode).toBe(202);
     expect(first.json()).toMatchObject({ id, name: "Dach", running: true, lastRun: null });
-    expect((await t.api({ method: "POST", url: `/api/installations/${id}/import` })).statusCode).toBe(409);
+    // A JSON content type with an empty body (typical for scripts) is accepted too.
+    const again = await t.api({
+      method: "POST",
+      url: `/api/installations/${id}/import`,
+      headers: { "content-type": "application/json" },
+    });
+    expect(again.statusCode).toBe(409);
     expect(imports.pending).toHaveLength(1);
     imports.releaseAll();
     await t.scheduler.idle(id);

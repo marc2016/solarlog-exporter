@@ -33,6 +33,18 @@ export async function buildApp(
     bodyLimit: 256 * 1024,
   });
   await app.register(fastifyCookie);
+  // Accept an empty JSON body (e.g. `curl -X POST -H 'Content-Type: application/json' …/import`).
+  app.removeContentTypeParser("application/json");
+  app.addContentTypeParser("application/json", { parseAs: "string" }, (_req, body, done) => {
+    const text = typeof body === "string" ? body : body.toString("utf8");
+    if (text.trim() === "") return done(null, undefined);
+    try {
+      done(null, JSON.parse(text));
+    } catch {
+      const err = Object.assign(new Error("Ungültiges JSON"), { statusCode: 400 });
+      done(err, undefined);
+    }
+  });
 
   app.get("/health", async (_req, reply) => {
     if (state.shuttingDown) return reply.code(503).send({ status: "shutting down" });
