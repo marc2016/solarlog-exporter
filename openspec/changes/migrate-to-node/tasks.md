@@ -55,8 +55,8 @@
 
 ## 10. Live data API
 
-- [ ] 10.1 Implement `src/influx/live.ts` (Flux for current values, the 10-minute mean power curve for a local day, and daily yield over N days) with a 60 s cache per installation and query. Verify: tests against stubbed query responses check totals, `dataTime`, local-day bounds across DST and the empty results.
-- [ ] 10.2 Implement the routes `/api/installations/:id/live`, `/power` and `/yield` (validation, 400/404/502). Verify: `inject` tests cover every scenario in specs/live-data.
+- [x] 10.1 Implement `src/influx/live.ts` (Flux for current values, the 10-minute mean power curve for a local day, and daily yield over N days) with a 60 s cache per installation and query. Verify: tests against stubbed query responses check totals, `dataTime`, local-day bounds across DST and the empty results.
+- [x] 10.2 Implement the routes `/api/installations/:id/live`, `/power` and `/yield` (validation, 400/404/502). Verify: `inject` tests cover every scenario in specs/live-data.
 
 ## 11. Web UI
 
