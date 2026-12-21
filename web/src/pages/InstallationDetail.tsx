@@ -325,7 +325,7 @@ function PowerSection({ id, dataVersion }: { id: string; dataVersion: number }) 
             </button>
           </div>
           <label className="sr-only" htmlFor="power-date">
-            Tag
+            Datum der Leistungskurve
           </label>
           <input
             id="power-date"
