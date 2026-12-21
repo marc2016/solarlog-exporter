@@ -76,8 +76,8 @@
 
 ## 13. Remove Python and update docs
 
-- [ ] 13.1 Delete `solarlog_exporter/`, `__main__.py`, `setup.py`, `requirements.txt`, `bin/entrypoint`, `tests/*.py` and `tests/__init__.py`. Keep the fixtures, `tests/golden` and `scripts/python-golden.py` (documented as needing a checkout of the last Python commit). Decide whether the stray root `base_vars.js` is a fixture (move it to `tests/assets`) or should be removed. Verify: `git grep -n "python\\|pytz\\|pyjsparser"` shows only intended mentions, and `npm test` passes.
-- [ ] 13.2 Rewrite `README.md` to cover features, quick start with compose, `ADMIN_PASSWORD`/`DATA_DIR`/`HTTP_PORT`/`TIMEZONE`, the upgrade path from the Python version (automatic env import), multiple installations, the UI, the security notes (plain-text secrets in the volume, reverse proxy with TLS) and development commands. Verify: following the quick start on a clean machine reaches the logged-in overview.
+- [x] 13.1 Delete `solarlog_exporter/`, `__main__.py`, `setup.py`, `requirements.txt`, `bin/entrypoint`, `tests/*.py` and `tests/__init__.py`. Keep the fixtures, `tests/golden` and `scripts/python-golden.py` (documented as needing a checkout of the last Python commit). Decide whether the stray root `base_vars.js` is a fixture (move it to `tests/assets`) or should be removed. Verify: `git grep -n "python\\|pytz\\|pyjsparser"` shows only intended mentions, and `npm test` passes.
+- [x] 13.2 Rewrite `README.md` to cover features, quick start with compose, `ADMIN_PASSWORD`/`DATA_DIR`/`HTTP_PORT`/`TIMEZONE`, the upgrade path from the Python version (automatic env import), multiple installations, the UI, the security notes (plain-text secrets in the volume, reverse proxy with TLS) and development commands. Verify: following the quick start on a clean machine reaches the logged-in overview.
 
 ## 14. End-to-end verification
 
