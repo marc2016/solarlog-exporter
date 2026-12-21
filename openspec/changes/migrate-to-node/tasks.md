@@ -81,8 +81,8 @@
 
 ## 14. End-to-end verification
 
-- [ ] 14.1 Run the old Python image and the new image side by side against the same Solar-Log fixtures, writing into two scratch buckets, then compare the point sets with a Flux diff. Verify: no differences in measurement, tags, time or field values and types.
-- [ ] 14.2 Run the new image with two installations (FTP via the in-process server, and local), restart the container, and check that both installations, their schedules and the import of new data survive. Verify: the UI shows both with a successful status after the restart.
+- [x] 14.1 Run the old Python image and the new image side by side against the same Solar-Log fixtures, writing into two scratch buckets, then compare the point sets with a Flux diff. Verify: no differences in measurement, tags, time or field values and types.
+- [x] 14.2 Run the new image with two installations (FTP via the in-process server, and local), restart the container, and check that both installations, their schedules and the import of new data survive. Verify: the UI shows both with a successful status after the restart.
 
 ## Workflow follow-up
 
