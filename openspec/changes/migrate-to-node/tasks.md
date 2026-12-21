@@ -31,10 +31,10 @@
 
 ## 6. Configuration store
 
-- [ ] 6.1 Implement `src/config/schema.ts` (installation and InfluxDB validation per specs/installation-config, case-insensitive unique names, per-field errors). Verify: tests cover the defaults, a duplicate name, interval bounds, an FTP installation without a host, and a URL without a scheme.
-- [ ] 6.2 Implement `src/config/store.ts`: load and validate `config.json`, atomic writes (temp + fsync + rename, mode 0600), a serialised write queue and change events. Verify: tests check that data survives a reload, that an invalid file aborts without being overwritten, that the file mode is 0600 and that concurrent updates are not lost.
-- [ ] 6.3 Implement `src/config/migrateFromEnv.ts` (first-start import of the installation and InfluxDB settings, and the "ignored" notice afterwards). Verify: tests cover every scenario of the three "environment" requirements in specs/installation-config.
-- [ ] 6.4 Implement secret handling helpers (redact for output, keep on omit, clear on `""`). Verify: tests cover the "Secrets are write-only" scenarios.
+- [x] 6.1 Implement `src/config/schema.ts` (installation and InfluxDB validation per specs/installation-config, case-insensitive unique names, per-field errors). Verify: tests cover the defaults, a duplicate name, interval bounds, an FTP installation without a host, and a URL without a scheme.
+- [x] 6.2 Implement `src/config/store.ts`: load and validate `config.json`, atomic writes (temp + fsync + rename, mode 0600), a serialised write queue and change events. Verify: tests check that data survives a reload, that an invalid file aborts without being overwritten, that the file mode is 0600 and that concurrent updates are not lost.
+- [x] 6.3 Implement `src/config/migrateFromEnv.ts` (first-start import of the installation and InfluxDB settings, and the "ignored" notice afterwards). Verify: tests cover every scenario of the three "environment" requirements in specs/installation-config.
+- [x] 6.4 Implement secret handling helpers (redact for output, keep on omit, clear on `""`). Verify: tests cover the "Secrets are write-only" scenarios.
 
 ## 7. Import pipeline and scheduler
 
