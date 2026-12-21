@@ -2,8 +2,8 @@
 
 ## 1. Golden reference from the Python implementation
 
-- [ ] 1.1 Add `scripts/python-golden.py`, which runs the current Python `ConfigParser`/`DataParser` over `tests/assets` (`base_vars.js` + `minTEST.js`, `min160429.js`, `min220102.js`, `days.js`, `days_hist.js`, `min_day.js`) and `tests/pdc_test` (`base_vars.js` + `min230721.js`, `days_hist.js`), with last record 2021-03-01 Europe/Berlin and system `PV-Anlage`. Verify: running it writes sorted `tests/golden/*.json` that is stable across two runs.
-- [ ] 1.2 Commit `tests/golden/*.json` and note in `tests/golden/README.md` how they were produced. Verify: the files exist and the README names the generating command and commit.
+- [x] 1.1 Add `scripts/python-golden.py`, which runs the current Python `ConfigParser`/`DataParser` over `tests/assets` (`base_vars.js` + `minTEST.js`, `min160429.js`, `min220102.js`, `days.js`, `days_hist.js`, `min_day.js`) and `tests/pdc_test` (`base_vars.js` + `min230721.js`, `days_hist.js`), with last record 2021-03-01 Europe/Berlin and system `PV-Anlage`. Verify: running it writes sorted `tests/golden/*.json` that is stable across two runs.
+- [x] 1.2 Commit `tests/golden/*.json` and note in `tests/golden/README.md` how they were produced. Verify: the files exist and the README names the generating command and commit.
 
 ## 2. Node project scaffolding
 
