@@ -7,9 +7,9 @@
 
 ## 2. Node project scaffolding
 
-- [ ] 2.1 Add `package.json` (Node ≥22, ESM, scripts `build`, `build:web`, `dev`, `test`, `lint`, `start`), `tsconfig.json` and `.nvmrc`. Add the dependencies `fastify`, `@fastify/cookie`, `@fastify/static`, `basic-ftp`, `@influxdata/influxdb-client`, `acorn`, `luxon` and `pino`. Add the dev dependencies `typescript`, `vitest`, `@types/*`, `vite`, `react`, `react-dom`, `react-router-dom`, `uplot` and `@vitejs/plugin-react`. Verify: `npm ci && npm run build` succeeds on an empty `src/main.ts`.
-- [ ] 2.2 Configure Vitest (`tests/**/*.test.ts`) and ESLint/Prettier, and update `.gitignore` for `node_modules`, `dist`, `web/dist` and `data/`. Verify: `npm test` runs a placeholder test green and `npm run lint` passes.
-- [ ] 2.3 Implement `src/env.ts` (DATA_DIR, HTTP_PORT, TIMEZONE, ADMIN_PASSWORD, VERBOSE, `.env` via `process.loadEnvFile`) with validation. Verify: unit tests cover the defaults, an invalid `TIMEZONE` and an invalid `HTTP_PORT` (specs: import-scheduling "Process settings from environment").
+- [x] 2.1 Add `package.json` (Node ≥22, ESM, scripts `build`, `build:web`, `dev`, `test`, `lint`, `start`), `tsconfig.json` and `.nvmrc`. Add the dependencies `fastify`, `@fastify/cookie`, `@fastify/static`, `basic-ftp`, `@influxdata/influxdb-client`, `acorn`, `luxon` and `pino`. Add the dev dependencies `typescript`, `vitest`, `@types/*`, `vite`, `react`, `react-dom`, `react-router-dom`, `uplot` and `@vitejs/plugin-react`. Verify: `npm ci && npm run build` succeeds on an empty `src/main.ts`.
+- [x] 2.2 Configure Vitest (`tests/**/*.test.ts`) and ESLint/Prettier, and update `.gitignore` for `node_modules`, `dist`, `web/dist` and `data/`. Verify: `npm test` runs a placeholder test green and `npm run lint` passes.
+- [x] 2.3 Implement `src/env.ts` (DATA_DIR, HTTP_PORT, TIMEZONE, ADMIN_PASSWORD, VERBOSE, `.env` via `process.loadEnvFile`) with validation. Verify: unit tests cover the defaults, an invalid `TIMEZONE` and an invalid `HTTP_PORT` (specs: import-scheduling "Process settings from environment").
 
 ## 3. Parsing
 
