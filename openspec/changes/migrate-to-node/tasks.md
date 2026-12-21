@@ -20,9 +20,9 @@
 
 ## 4. Sources and file selection
 
-- [ ] 4.1 Define the source interface (`list`, `read`, `close`) and implement `src/source/local.ts` (latin1 read). Verify: a test reads `tests/assets` and decodes `ü` correctly.
-- [ ] 4.2 Implement `src/source/ftp.ts` with `basic-ftp`: one connection, in-memory download, latin1, 30 s timeout, per-file errors reported but not thrown. Verify: an integration test against an in-process FTP server (`ftp-srv` as a dev dependency) serving `tests/assets` lists files, downloads them, and reports a missing file as a per-file error.
-- [ ] 4.3 Implement `src/source/select.ts` (`minYYMMDD.js` from the last-record day onward, ascending, including today; all `days*.js` and `min_day.js` after the minute files). Verify: tests cover every scenario in specs/solarlog-data-source "Minute file selection" and "Day file selection".
+- [x] 4.1 Define the source interface (`list`, `read`, `close`) and implement `src/source/local.ts` (latin1 read). Verify: a test reads `tests/assets` and decodes `ü` correctly.
+- [x] 4.2 Implement `src/source/ftp.ts` with `basic-ftp`: one connection, in-memory download, latin1, 30 s timeout, per-file errors reported but not thrown. Verify: an integration test against an in-process FTP server (`ftp-srv` as a dev dependency) serving `tests/assets` lists files, downloads them, and reports a missing file as a per-file error.
+- [x] 4.3 Implement `src/source/select.ts` (`minYYMMDD.js` from the last-record day onward, ascending, including today; all `days*.js` and `min_day.js` after the minute files). Verify: tests cover every scenario in specs/solarlog-data-source "Minute file selection" and "Day file selection".
 
 ## 5. InfluxDB export
 
