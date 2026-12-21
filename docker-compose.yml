@@ -1,33 +1,45 @@
-version: '2.1'
+# Solar-Log exporter with InfluxDB 2.
+# 1. Copy .env.example to .env and set ADMIN_PASSWORD and INFLUXDB_TOKEN.
+# 2. docker compose up -d
+# 3. Open http://<host>:8080 and add your Solar-Log installations.
 services:
   influxdb:
-    image: influxdb:1.8.4
-    restart: always
-    container_name: solarlog_influxdb
+    image: influxdb:2
+    restart: unless-stopped
     environment:
-      - INFLUXDB_DB=solarlog
+      DOCKER_INFLUXDB_INIT_MODE: setup
+      DOCKER_INFLUXDB_INIT_USERNAME: ${INFLUXDB_USERNAME:-admin}
+      DOCKER_INFLUXDB_INIT_PASSWORD: ${INFLUXDB_PASSWORD:?set INFLUXDB_PASSWORD in .env}
+      DOCKER_INFLUXDB_INIT_ORG: ${INFLUXDB_ORG:-home}
+      DOCKER_INFLUXDB_INIT_BUCKET: ${INFLUXDB_BUCKET:-solarlog}
+      DOCKER_INFLUXDB_INIT_ADMIN_TOKEN: ${INFLUXDB_TOKEN:?set INFLUXDB_TOKEN in .env}
+    volumes:
+      - influxdb-data:/var/lib/influxdb2
     healthcheck:
-      test: "curl -f http://localhost:8086/ping"
+      test: ["CMD", "influx", "ping"]
       interval: 10s
-      timeout: 10s
-      retries: 5
-    networks:
-      - solarlog
+      timeout: 5s
+      retries: 10
 
   solarlog-exporter:
-    image: chrishrb/solarlog-exporter:latest
+    image: ghcr.io/marc2016/solarlog-exporter:latest
     restart: unless-stopped
-    container_name: solarlog_exporter
     depends_on:
       influxdb:
         condition: service_healthy
-    env_file:
-      - .env
+    ports:
+      - "8080:8080"
     environment:
-      - INFLUXDB_HOST=influxdb
-      - INFLUXDB_DB=solarlog
-    networks:
-      - solarlog
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:?set ADMIN_PASSWORD in .env}
+      TIMEZONE: ${TIMEZONE:-Europe/Berlin}
+      # Used once on first start to fill in the InfluxDB settings; change them later in the UI.
+      INFLUXDB_HOST: influxdb
+      INFLUXDB_ORG: ${INFLUXDB_ORG:-home}
+      INFLUXDB_BUCKET: ${INFLUXDB_BUCKET:-solarlog}
+      INFLUXDB_TOKEN: ${INFLUXDB_TOKEN}
+    volumes:
+      - exporter-data:/data
 
-networks:
-  solarlog:
+volumes:
+  influxdb-data:
+  exporter-data:

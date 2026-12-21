@@ -1,41 +1,16 @@
-version: '2.1'
+# Development: builds the image from this checkout and adds Grafana.
+#   docker compose -f docker-compose.yml -f docker-compose.dev.yml up --build
 services:
-  influxdb:
-    image: influxdb:1.8.4
-    restart: always
-    container_name: solarlog_influxdb
-    environment:
-      - INFLUXDB_DB=solarlog
-    healthcheck:
-      test: "curl -f http://localhost:8086/ping"
-      interval: 10s
-      timeout: 10s
-      retries: 5
-    networks:
-      - solarlog
-
   solarlog-exporter:
+    image: solarlog-exporter:dev
     build:
       context: .
-    restart: unless-stopped
-    container_name: solarlog_exporter
-    depends_on:
-      influxdb:
-        condition: service_healthy
-    env_file:
-      - .env
-    environment:
-      - INFLUXDB_HOST=influxdb
-      - INFLUXDB_DB=solarlog
-    networks:
-      - solarlog
+    volumes:
+      - ./tests/assets:/solarlog:ro
 
   grafana:
     image: grafana/grafana
     ports:
-      - 3000:3000
-    networks:
-      - solarlog
-
-networks:
-  solarlog:
+      - "3000:3000"
+    depends_on:
+      - influxdb
