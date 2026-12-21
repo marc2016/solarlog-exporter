@@ -31,11 +31,16 @@ export class RecordParser {
     else if (line.startsWith(DAY_PREFIX)) kind = "day";
     else return;
 
-    const record = line.split("=")[1]?.trim().replace(/^"+|"+$/g, "") ?? "";
+    const record =
+      line
+        .split("=")[1]
+        ?.trim()
+        .replace(/^"+|"+$/g, "") ?? "";
     const parts = record.split("|");
     if (parts.length - 1 > this.inverters.length) return;
 
-    const time = kind === "min" ? parseRecordTime(parts[0]!, this.zone) : parseRecordDate(parts[0]!, this.zone);
+    const time =
+      kind === "min" ? parseRecordTime(parts[0]!, this.zone) : parseRecordDate(parts[0]!, this.zone);
     if (!time) return;
 
     for (let i = 1; i < parts.length; i++) {

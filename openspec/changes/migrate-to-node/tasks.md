@@ -26,8 +26,8 @@
 
 ## 5. InfluxDB export
 
-- [ ] 5.1 Implement `src/influx/points.ts`, mapping datapoints to `Point`s with explicit float/int fields. Verify: tests check line protocol for one minute, string and day point, including the DST day timestamp from the spec.
-- [ ] 5.2 Implement `src/influx/lastRecord.ts` (Flux query filtered by `system`, default 2000-01-01, 3 tries 60 s apart with an injectable delay) and `src/influx/client.ts` (client from the current settings, batch writer with `batchSize` 10000, `maxRetries` 0 and explicit flush). Verify: tests with a stubbed HTTP server cover the found, empty, other-system and all-retries-fail cases.
+- [x] 5.1 Implement `src/influx/points.ts`, mapping datapoints to `Point`s with explicit float/int fields. Verify: tests check line protocol for one minute, string and day point, including the DST day timestamp from the spec.
+- [x] 5.2 Implement `src/influx/lastRecord.ts` (Flux query filtered by `system`, default 2000-01-01, 3 tries 60 s apart with an injectable delay) and `src/influx/client.ts` (client from the current settings, batch writer with `batchSize` 10000, `maxRetries` 0 and explicit flush). Verify: tests with a stubbed HTTP server cover the found, empty, other-system and all-retries-fail cases.
 
 ## 6. Configuration store
 

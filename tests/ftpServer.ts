@@ -30,7 +30,16 @@ export async function startFtp(
     pasv_max: 49999,
     anonymous: opts.anonymous ?? false,
     greeting: "test",
-    log: { trace() {}, debug() {}, info() {}, warn() {}, error() {}, child() { return this; } } as never,
+    log: {
+      trace() {},
+      debug() {},
+      info() {},
+      warn() {},
+      error() {},
+      child() {
+        return this;
+      },
+    } as never,
   });
   server.on("login", ({ username, password }, resolve, reject) => {
     const anonymousOk = opts.anonymous && username === "anonymous";

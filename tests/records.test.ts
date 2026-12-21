@@ -34,14 +34,24 @@ describe("minute records", () => {
   });
 
   test("without temperature", () => {
-    const [min] = byMeasurement(collect(['m[mi++]="01.03.21 23:55:00|0;0;23197;0"']).points("S"), "solarlog_min");
+    const [min] = byMeasurement(
+      collect(['m[mi++]="01.03.21 23:55:00|0;0;23197;0"']).points("S"),
+      "solarlog_min",
+    );
     expect(fields(min)).toEqual({ Eday: 23197, Pac: 0, temperature: 0 });
   });
 
   test("two strings", () => {
-    const c = collect(['m[mi++]="01.03.21 12:00:00|500;240;260;9000;610;620;35"'], [info(0, ["Ost", "West"])]);
+    const c = collect(
+      ['m[mi++]="01.03.21 12:00:00|500;240;260;9000;610;620;35"'],
+      [info(0, ["Ost", "West"])],
+    );
     const points = c.points("S");
-    expect(fields(byMeasurement(points, "solarlog_min")[0])).toEqual({ Eday: 9000, Pac: 500, temperature: 35 });
+    expect(fields(byMeasurement(points, "solarlog_min")[0])).toEqual({
+      Eday: 9000,
+      Pac: 500,
+      temperature: 35,
+    });
     const strings = byMeasurement(points, "solarlog_min_strings");
     expect(strings.map((s) => [s.tags.string, fields(s)])).toEqual([
       ["Ost", { Pdc: 240, Udc: 610 }],
@@ -50,7 +60,10 @@ describe("minute records", () => {
   });
 
   test("empty values become 0", () => {
-    const [min] = byMeasurement(collect(['m[mi++]="01.03.21 12:00:00|;5;100;300;"']).points("S"), "solarlog_min");
+    const [min] = byMeasurement(
+      collect(['m[mi++]="01.03.21 12:00:00|;5;100;300;"']).points("S"),
+      "solarlog_min",
+    );
     expect(fields(min)).toEqual({ Eday: 100, Pac: 0, temperature: 0 });
     expect(min!.fields.Pac!.type).toBe("float");
     expect(min!.fields.temperature!.type).toBe("int");

@@ -7,7 +7,14 @@ import { DataCollection } from "../src/parse/collect.ts";
 import { TESTS_DIR, readFixture, sortPoints } from "./helpers.ts";
 
 interface Golden {
-  meta: { set: string; baseVars: string; files: string[]; lastRecord: string; system: string; timezone: string };
+  meta: {
+    set: string;
+    baseVars: string;
+    files: string[];
+    lastRecord: string;
+    system: string;
+    timezone: string;
+  };
   points: PointData[];
 }
 
@@ -33,4 +40,3 @@ describe("golden output of the Python implementation", () => {
     }
   });
 });
-

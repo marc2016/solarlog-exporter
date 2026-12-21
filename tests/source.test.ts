@@ -39,7 +39,13 @@ describe("FtpSource", () => {
   });
   afterAll(async () => ftp.close());
 
-  const settings = () => ({ host: "127.0.0.1", port: ftp.port, username: "solar", password: "pw", directory: "/tests/assets" });
+  const settings = () => ({
+    host: "127.0.0.1",
+    port: ftp.port,
+    username: "solar",
+    password: "pw",
+    directory: "/tests/assets",
+  });
 
   test("lists and downloads files over FTP", async () => {
     const src = await FtpSource.connect(settings());
@@ -71,7 +77,13 @@ describe("FtpSource", () => {
   test("anonymous login with empty credentials", async () => {
     const anon = await startFtp(ROOT_DIR, { anonymous: true });
     try {
-      const src = await FtpSource.connect({ host: "127.0.0.1", port: anon.port, username: "", password: "", directory: "/tests/assets" });
+      const src = await FtpSource.connect({
+        host: "127.0.0.1",
+        port: anon.port,
+        username: "",
+        password: "",
+        directory: "/tests/assets",
+      });
       expect(await src.list()).toContain("base_vars.js");
       await src.close();
     } finally {
@@ -90,7 +102,11 @@ describe("selectFiles", () => {
   });
 
   test("non-matching minute names are ignored", () => {
-    const sel = selectFiles(["min_cur.js", "min_210301.js", "min_day.js", "minTEST.js", "min2103011.js"], last, Z);
+    const sel = selectFiles(
+      ["min_cur.js", "min_210301.js", "min_day.js", "minTEST.js", "min2103011.js"],
+      last,
+      Z,
+    );
     expect(sel.minuteFiles).toEqual([]);
   });
 
