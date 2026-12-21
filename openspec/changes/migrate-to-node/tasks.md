@@ -49,9 +49,9 @@
 
 ## 9. Configuration and status API
 
-- [ ] 9.1 Implement the routes `/api/installations` (CRUD), `/api/influx` (GET/PUT) and the rename warning in responses, all wired to the store and scheduler. Verify: `inject` tests cover the "Configuration API", "Secrets are write-only" and "Renaming warns about the system tag" scenarios, including that a delete stops scheduling.
-- [ ] 9.2 Implement the connection-test routes `POST /api/installations/test` and `POST /api/influx/test`, with stored-secret fallback and a 15 s timeout, settling the open question on the InfluxDB write check against a real InfluxDB 2 container. Verify: tests against the in-process FTP server and stub InfluxDB cover the ok, wrong-password, timeout and no-write-permission cases, and the chosen check is recorded in design.md.
-- [ ] 9.3 Implement `GET /api/status`, `GET /api/installations/:id/status` and `POST /api/installations/:id/import`. Verify: `inject` tests cover 202, 409, 404 and the status shape.
+- [x] 9.1 Implement the routes `/api/installations` (CRUD), `/api/influx` (GET/PUT) and the rename warning in responses, all wired to the store and scheduler. Verify: `inject` tests cover the "Configuration API", "Secrets are write-only" and "Renaming warns about the system tag" scenarios, including that a delete stops scheduling.
+- [x] 9.2 Implement the connection-test routes `POST /api/installations/test` and `POST /api/influx/test`, with stored-secret fallback and a 15 s timeout, settling the open question on the InfluxDB write check against a real InfluxDB 2 container. Verify: tests against the in-process FTP server and stub InfluxDB cover the ok, wrong-password, timeout and no-write-permission cases, and the chosen check is recorded in design.md.
+- [x] 9.3 Implement `GET /api/status`, `GET /api/installations/:id/status` and `POST /api/installations/:id/import`. Verify: `inject` tests cover 202, 409, 404 and the status shape.
 
 ## 10. Live data API
 

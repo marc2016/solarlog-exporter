@@ -121,7 +121,12 @@ Files are a few hundred KB at most. Each is downloaded into a buffer and decoded
 - The last-record Flux query is the same as in Python.
 - Points are built explicitly: `floatField` for Pac/Eday/Pdc/Udc/PacMax and `intField` for temperature, so field types match what Python wrote and Influx does not reject them as type conflicts.
 - The write API runs with `batchSize: 10000`, explicit `flush()` calls and `maxRetries: 0`, so failures surface as failed imports.
-- The connection test calls `/health` and checks that the bucket exists and is visible with the token (`GET /api/v2/buckets?name=`). It checks write permission without writing data; see Open Questions for the exact call.
+- The connection test writes no data. It runs three requests:
+  1. `GET /health`
+  2. A tiny Flux query on the bucket for read access. 200 means ok, 401 means a bad token, and 404 means the bucket is missing or not readable.
+  3. A **write request with an empty body** for write access. 204 means writable, and 403 means no write permission.
+
+  This was verified against InfluxDB v2.10.3 with an all-access token, a read-only token, a write-only token (it fails step 2, which is correct, since imports must read the last record), an invalid token and a missing bucket.
 
 ### Live data: Flux queries behind small endpoints
 | Route | Flux | Notes |
@@ -193,7 +198,3 @@ At runtime the container runs as user `node`, uses `VOLUME /data` (owned by `nod
 3. On first start, the service converts the env settings into `config.json`. The existing installation continues under the same `system` name from its last stored point.
 4. More installations are added in the UI.
 5. Rollback: pin the previous image sha tag. The InfluxDB data written by both versions is identical. The old image ignores `config.json`, so installations added in the UI would need their own old-style containers.
-
-## Open Questions
-
-- **Exact write-permission check in the InfluxDB connection test.** Options: read the token's own authorisation (`GET /api/v2/authorizations`), which not every token may do, or send a write request whose body has no valid line. The latter fails with 400 for a writable bucket and with 401/403 otherwise, so it writes nothing. Decide this while implementing the test endpoint with a real InfluxDB 2 container. The spec behaviour stays the same either way.
