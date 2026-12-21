@@ -13,10 +13,10 @@
 
 ## 3. Parsing
 
-- [ ] 3.1 Implement `src/parse/time.ts` (record timestamps and dates in `TIMEZONE` via Luxon). Verify: tests for normal times, the spring-forward gap and the autumn overlap (`29.10.23 02:30:00` → +01:00) pass.
-- [ ] 3.2 Implement `src/parse/baseVars.ts`: acorn-based extraction of `var`, `X[i]`, `X[i][j]` and `X[i][j][k]` assignments, without executing code, with a per-line fallback. Verify: tests on both fixture `base_vars.js` files check the inverter count, names (`WR 01`), types, power, groups (`Süd`, `nogroup`) and default `String 1`. A synthetic test covers `WRInfo[0][6]=new Array("Ost","West")`.
-- [ ] 3.3 Implement `src/model.ts` (inverters with per-timestamp maps, keep-last de-duplication, the last-record-day filter) and `src/parse/records.ts` (minute and day lines, value layout per string count, empty→0, skip rules). Verify: unit tests for every scenario in specs/solarlog-parsing pass.
-- [ ] 3.4 Add golden tests that parse the same fixture sets as task 1.1 and compare points (measurement, tags, ISO UTC time, fields and their int/float type) with `tests/golden/*.json`. Verify: `npm test` passes, with zero differences.
+- [x] 3.1 Implement `src/parse/time.ts` (record timestamps and dates in `TIMEZONE` via Luxon). Verify: tests for normal times, the spring-forward gap and the autumn overlap (`29.10.23 02:30:00` → +01:00) pass.
+- [x] 3.2 Implement `src/parse/baseVars.ts`: acorn-based extraction of `var`, `X[i]`, `X[i][j]` and `X[i][j][k]` assignments, without executing code, with a per-line fallback. Verify: tests on both fixture `base_vars.js` files check the inverter count, names (`WR 01`), types, power, groups (`Süd`, `nogroup`) and default `String 1`. A synthetic test covers `WRInfo[0][6]=new Array("Ost","West")`.
+- [x] 3.3 Implement `src/model.ts` (inverters with per-timestamp maps, keep-last de-duplication, the last-record-day filter) and `src/parse/records.ts` (minute and day lines, value layout per string count, empty→0, skip rules). Verify: unit tests for every scenario in specs/solarlog-parsing pass.
+- [x] 3.4 Add golden tests that parse the same fixture sets as task 1.1 and compare points (measurement, tags, ISO UTC time, fields and their int/float type) with `tests/golden/*.json`. Verify: `npm test` passes, with zero differences.
 
 ## 4. Sources and file selection
 
