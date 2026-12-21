@@ -61,11 +61,11 @@
 ## 11. Web UI
 
 - [x] 11.1 Set up `web/` (Vite + React + React Router, API client with a 401 redirect, base CSS with a responsive layout, de-DE formatting helpers). The server serves the build. Verify: `npm run build:web` produces `web/dist`, and `npm start` serves it at `/`.
-- [ ] 11.2 Build the login page and the logout action. Verify: a Playwright test logs in with the right password, shows the error for a wrong one, and logs out.
-- [ ] 11.3 Build the overview with first-run guidance, the installation list with live totals, data age and import status, and a 30 s refresh that pauses while the tab is hidden. Verify: Playwright tests against a stubbed API cover the empty configuration, a failed import highlighted, and the refresh.
-- [ ] 11.4 Build the installation form (create/edit/enable/delete, per-field errors, secret handling, rename confirmation, "Test connection"). Verify: Playwright tests cover the add, validation error, rename warning, delete confirmation and connection test scenarios from specs/web-ui.
-- [ ] 11.5 Build the InfluxDB settings page (edit, secret handling, test button). Verify: a Playwright test changes the bucket and runs the test button.
-- [ ] 11.6 Build the installation detail page (status with "Import now", current values per inverter, uPlot power chart with date picker, yield bar chart for 30 days, "No data yet" state). Verify: Playwright tests cover import now, picking an earlier day and no data. A 390 px viewport screenshot shows no horizontal scrolling.
+- [x] 11.2 Build the login page and the logout action. Verify: a Playwright test logs in with the right password, shows the error for a wrong one, and logs out.
+- [x] 11.3 Build the overview with first-run guidance, the installation list with live totals, data age and import status, and a 30 s refresh that pauses while the tab is hidden. Verify: Playwright tests against a stubbed API cover the empty configuration, a failed import highlighted, and the refresh.
+- [x] 11.4 Build the installation form (create/edit/enable/delete, per-field errors, secret handling, rename confirmation, "Test connection"). Verify: Playwright tests cover the add, validation error, rename warning, delete confirmation and connection test scenarios from specs/web-ui.
+- [x] 11.5 Build the InfluxDB settings page (edit, secret handling, test button). Verify: a Playwright test changes the bucket and runs the test button.
+- [x] 11.6 Build the installation detail page (status with "Import now", current values per inverter, uPlot power chart with date picker, yield bar chart for 30 days, "No data yet" state). Verify: Playwright tests cover import now, picking an earlier day and no data. A 390 px viewport screenshot shows no horizontal scrolling.
 
 ## 12. Docker, Compose and CI
 
