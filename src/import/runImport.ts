@@ -22,6 +22,24 @@ export interface ImportOptions {
   flushEveryFiles?: number;
   retry?: RetryOptions;
   openSource?: (installation: Installation) => Promise<Source>;
+  /** Aborts waits between retries (used on shutdown). */
+  signal?: AbortSignal;
+}
+
+/** Sleeps `ms`, or rejects as soon as `signal` is aborted. */
+export function abortableSleep(ms: number, signal?: AbortSignal): Promise<void> {
+  return new Promise((resolve, reject) => {
+    if (signal?.aborted) return reject(new ImportError("Import aborted: service is shutting down"));
+    const timer = setTimeout(() => {
+      signal?.removeEventListener("abort", onAbort);
+      resolve();
+    }, ms);
+    const onAbort = () => {
+      clearTimeout(timer);
+      reject(new ImportError("Import aborted: service is shutting down"));
+    };
+    signal?.addEventListener("abort", onAbort, { once: true });
+  });
 }
 
 export class ImportError extends Error {
@@ -46,6 +64,7 @@ export async function runImport(
 
   const connection = new InfluxConnection(influx);
   const lastRecord = await findLastRecord(connection.queryApi(), influx.bucket, installation.name, zone, {
+    sleep: (ms) => abortableSleep(ms, opts.signal),
     onRetry: (attempt, err) =>
       logger.warn(
         { err: String(err) },

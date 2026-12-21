@@ -21,11 +21,9 @@ export function registerLiveRoutes(app: FastifyInstance, store: ConfigStore, liv
     return { system: installation.name, influx };
   };
   const upstream = (reply: FastifyReply, err: unknown) =>
-    reply
-      .code(502)
-      .send({
-        error: `InfluxDB-Abfrage fehlgeschlagen: ${err instanceof Error ? err.message : String(err)}`,
-      });
+    reply.code(502).send({
+      error: `InfluxDB-Abfrage fehlgeschlagen: ${err instanceof Error ? err.message : String(err)}`,
+    });
 
   app.get<Req>("/api/installations/:id/live", async (request, reply) => {
     const ctx = context(request.params.id, reply);

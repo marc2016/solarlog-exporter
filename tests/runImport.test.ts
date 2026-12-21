@@ -109,3 +109,27 @@ describe("runImport", () => {
     expect(errors.join("")).toContain("min210301.js");
   });
 });
+
+describe("abortable retry wait", () => {
+  test("shutdown cuts the retry wait short", async () => {
+    const stub = await startInfluxStub();
+    try {
+      stub.handlers.set("/api/v2/query", (_r, res) => {
+        res.writeHead(500);
+        res.end("{}");
+      });
+      const ac = new AbortController();
+      const started = Date.now();
+      const run = runImport(
+        installation("/x"),
+        { url: stub.url, org: "o", bucket: "b", token: "" },
+        { zone: Z, logger, signal: ac.signal },
+      );
+      setTimeout(() => ac.abort(), 200);
+      await expect(run).rejects.toThrow(/shutting down/);
+      expect(Date.now() - started).toBeLessThan(5000);
+    } finally {
+      await stub.close();
+    }
+  });
+});

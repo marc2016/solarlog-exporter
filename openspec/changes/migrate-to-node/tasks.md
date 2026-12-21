@@ -40,7 +40,7 @@
 
 - [x] 7.1 Implement `src/import/runImport.ts` (last record → source → `base_vars.js` → select → parse → flush every 50 minute files and at the end → counts, with a clear error when InfluxDB is not configured or `base_vars.js` is missing). Verify: tests with the local source and a stub writer check the counts, the flush cadence over 120 generated minute files, and that nothing is written when `base_vars.js` is missing.
 - [x] 7.2 Implement `src/import/scheduler.ts` (one job per installation, no self-overlap, run on start/add/enable, reschedule on update, stop on disable/delete, manual trigger with 409, status object). Verify: fake-timer tests cover every scenario in specs/import-scheduling about polling, configuration changes, failures, status and manual trigger.
-- [ ] 7.3 Implement `src/main.ts`: wire env, store, migration, scheduler and HTTP, with pino logging (installation prefix, verbose level, redaction) and graceful shutdown (wait up to 30 s). Verify: a test starts the app on a temp `DATA_DIR`, sends SIGTERM while idle and while a stub import runs, and checks exit code 0 and the waiting behaviour.
+- [x] 7.3 Implement `src/main.ts`: wire env, store, migration, scheduler and HTTP, with pino logging (installation prefix, verbose level, redaction) and graceful shutdown (wait up to 30 s). Verify: a test starts the app on a temp `DATA_DIR`, sends SIGTERM while idle and while a stub import runs, and checks exit code 0 and the waiting behaviour.
 
 ## 8. HTTP server and authentication
 

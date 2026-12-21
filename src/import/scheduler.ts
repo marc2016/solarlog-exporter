@@ -27,6 +27,7 @@ export type RunImport = (
   installation: Installation,
   influx: InfluxConfig,
   logger: Logger,
+  signal: AbortSignal,
 ) => Promise<ImportResult>;
 
 interface Job {
@@ -48,6 +49,8 @@ const errorMessage = (err: unknown) => (err instanceof Error ? err.message : Str
 export class Scheduler {
   private readonly jobs = new Map<string, Job>();
   private stopped = false;
+  /** Aborted on stop(): cuts retry waits short so shutdown is not delayed by them. */
+  private readonly abort = new AbortController();
   private readonly unsubscribe: (() => void)[] = [];
 
   constructor(
@@ -100,6 +103,7 @@ export class Scheduler {
   /** Stops scheduling and waits up to `timeoutMs` for running imports. Returns true if all finished. */
   async stop(timeoutMs = 30_000): Promise<boolean> {
     this.stopped = true;
+    this.abort.abort();
     for (const off of this.unsubscribe.splice(0)) off();
     for (const job of this.jobs.values()) this.clearTimer(job);
     const running = [...this.jobs.values()].map((j) => j.running).filter(Boolean);
@@ -164,7 +168,7 @@ export class Scheduler {
     job.running = (async () => {
       let lastRun: LastRun;
       try {
-        const result = await this.runImport(installation, this.store.influx, log);
+        const result = await this.runImport(installation, this.store.influx, log, this.abort.signal);
         lastRun = {
           startedAt: iso(startedAt),
           finishedAt: iso(Date.now()),
