@@ -65,11 +65,11 @@ export class FakeApi {
       const url = new URL(req.url());
       const method = req.method();
       const path = url.pathname;
-      let body: unknown = undefined;
+      let body: unknown;
       try {
         body = req.postDataJSON();
       } catch {
-        body = undefined;
+        // no JSON body
       }
       this.calls.push({ method, path, body });
       const override = this.overrides.get(`${method} ${path}`);
