@@ -86,6 +86,7 @@ describe("admin auth", () => {
     expect(ok.statusCode).toBe(200);
     expect((await b.inject({ url: "/api/session", headers: { cookie: cookieOf(res) } })).json()).toEqual({
       authenticated: true,
+      timezone: "Europe/Berlin",
     });
   });
 

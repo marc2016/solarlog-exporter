@@ -176,7 +176,7 @@ export class Scheduler {
           error: null,
           filesRead: result.filesRead,
           pointsWritten: result.pointsWritten,
-          lastRecordAt: result.lastRecord.toUTC().toISO(),
+          lastRecordAt: result.newestRecord.toUTC().toISO(),
         };
         job.lastSuccessAt = lastRun.finishedAt;
         log.info(`Import finished: ${result.filesRead} files read, ${result.pointsWritten} points written`);

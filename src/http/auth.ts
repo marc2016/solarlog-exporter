@@ -88,7 +88,7 @@ const NO_PASSWORD_HTML = `<!doctype html><html lang="de"><head><meta charset="ut
 <p>Setze <code>ADMIN_PASSWORD</code> (z.&nbsp;B. in der <code>.env</code>-Datei) und starte den Container neu. Die Importe laufen in der Zwischenzeit weiter.</p></body></html>`;
 
 /** Registers the auth hooks and /api/login, /api/logout, /api/session. */
-export function registerAuth(app: FastifyInstance, auth: Auth): void {
+export function registerAuth(app: FastifyInstance, auth: Auth, timezone = "Europe/Berlin"): void {
   app.addHook("onRequest", async (request, reply) => {
     const path = request.url.split("?")[0]!;
     if (path === "/health") return;
@@ -140,5 +140,5 @@ export function registerAuth(app: FastifyInstance, auth: Auth): void {
     return reply.code(204).send();
   });
 
-  app.get("/api/session", async () => ({ authenticated: true }));
+  app.get("/api/session", async () => ({ authenticated: true, timezone }));
 }

@@ -34,19 +34,25 @@ export async function startServer(
   if (!env.adminPassword)
     logger.warn("ADMIN_PASSWORD is not set: the web UI and API are locked. Imports keep running.");
 
+  const live = new LiveData(env.timezone);
   const scheduler = new Scheduler(
     store,
-    (installation, influx, log, signal) =>
-      runImport(installation, influx, { zone: env.timezone, logger: log, signal }),
+    async (installation, influx, log, signal) => {
+      try {
+        return await runImport(installation, influx, { zone: env.timezone, logger: log, signal });
+      } finally {
+        live.invalidate(installation.name); // the UI shows the new data at once
+      }
+    },
     logger,
   );
-  const live = new LiveData(env.timezone);
   const state: AppState = { shuttingDown: false };
   const app = await buildApp(
     {
       logger,
       adminPassword: env.adminPassword,
       trustProxy: env.trustProxy,
+      timezone: env.timezone,
       webDir,
       routes: (a) => {
         registerConfigRoutes(a, { store });

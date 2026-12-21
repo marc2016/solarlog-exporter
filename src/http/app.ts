@@ -10,6 +10,8 @@ export interface AppOptions {
   logger: Logger;
   adminPassword: string | undefined;
   trustProxy?: boolean;
+  /** TIMEZONE, reported to the UI so it shows times like the importer reads them. */
+  timezone?: string;
   /** Directory with the built web UI (index.html + assets). */
   webDir?: string;
   /** Registers the feature routes (installations, influx, status, live). */
@@ -37,7 +39,7 @@ export async function buildApp(
     return { status: "ok" };
   });
 
-  registerAuth(app, new Auth(opts.adminPassword));
+  registerAuth(app, new Auth(opts.adminPassword), opts.timezone);
   if (opts.routes) await opts.routes(app);
 
   const webDir = opts.webDir;

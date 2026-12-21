@@ -1,0 +1,9 @@
+tests/assets/
+tests/pdc_test/
+tests/groups/
+tests/golden/
+openspec/
+.agents/
+.claude/
+web/dist/
+dist/

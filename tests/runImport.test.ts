@@ -57,6 +57,9 @@ describe("runImport", () => {
     expect(result.filesRead).toBe(120);
     expect(stub.writes.length).toBe(3); // after 50, 100 and at the end
     expect(result.pointsWritten).toBe(120 * 3 * 2 * 2); // files x lines x inverters x (minute + string)
+    // newest minute record: 2021-04-30 12:10 Berlin (CEST)
+    expect(result.newestRecord.toUTC().toISO()).toBe("2021-04-30T10:10:00.000Z");
+    expect(result.lastRecord.year).toBe(2000);
   });
 
   test("nothing is written when base_vars.js is missing", async () => {

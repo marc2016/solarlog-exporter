@@ -1,8 +1,9 @@
-import type { DateTime } from "luxon";
+import { DateTime } from "luxon";
 import type { InfluxConfig, Installation } from "../config/schema.ts";
 import { InfluxConnection, InfluxNotConfiguredError, isInfluxConfigured } from "../influx/client.ts";
 import { findLastRecord, type RetryOptions } from "../influx/lastRecord.ts";
 import type { Logger } from "../log.ts";
+import { MEASUREMENT_MIN } from "../model.ts";
 import { DataCollection } from "../parse/collect.ts";
 import { FtpSource } from "../source/ftp.ts";
 import { LocalSource } from "../source/local.ts";
@@ -12,7 +13,10 @@ import { SourceFileError, type Source } from "../source/types.ts";
 export interface ImportResult {
   filesRead: number;
   pointsWritten: number;
+  /** Newest record stored before this import. */
   lastRecord: DateTime;
+  /** Newest minute record stored after this import (lastRecord when nothing new was written). */
+  newestRecord: DateTime;
 }
 
 export interface ImportOptions {
@@ -77,6 +81,7 @@ export async function runImport(
   const source = await (opts.openSource ?? openSource)(installation);
   const writer = connection.writer();
   let filesRead = 0;
+  let newestTime = "";
   try {
     let baseVars: string;
     try {
@@ -98,6 +103,8 @@ export async function runImport(
       const points = collection.points(installation.name);
       if (points.length > 0) {
         await writer.write(points);
+        for (const p of points)
+          if (p.measurement === MEASUREMENT_MIN && p.time > newestTime) newestTime = p.time;
         logger.debug(`${points.length} points written`);
       }
       collection.clear();
@@ -124,5 +131,11 @@ export async function runImport(
     await source.close().catch(() => undefined);
     await writer.close();
   }
-  return { filesRead, pointsWritten: writer.written, lastRecord };
+  const newest = newestTime ? DateTime.fromISO(newestTime, { zone: "utc" }) : lastRecord;
+  return {
+    filesRead,
+    pointsWritten: writer.written,
+    lastRecord,
+    newestRecord: newest > lastRecord ? newest : lastRecord,
+  };
 }

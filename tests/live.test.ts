@@ -30,12 +30,19 @@ describe("live-data API (stubbed InfluxDB)", () => {
   let t: TestApp;
   let stub: InfluxStub;
   let id: string;
+  let liveData: LiveData;
 
   beforeEach(async () => {
     stub = await startInfluxStub();
+    liveData = new LiveData(Z, 60_000, fixedNow);
     t = await startTestApp(
-      async () => ({ filesRead: 0, pointsWritten: 0, lastRecord: DateTime.utc() }),
-      (app, store) => registerLiveRoutes(app, store, new LiveData(Z, 60_000, fixedNow)),
+      async () => ({
+        filesRead: 0,
+        pointsWritten: 0,
+        lastRecord: DateTime.utc(),
+        newestRecord: DateTime.utc(),
+      }),
+      (app, store) => registerLiveRoutes(app, store, liveData),
     );
     await t.store.setInflux({ url: stub.url, org: "home", bucket: "solar", token: "t" });
     id = (
@@ -176,6 +183,23 @@ describe("live-data API (stubbed InfluxDB)", () => {
     await t.api({ url: `/api/installations/${id}/live` });
     await t.api({ url: `/api/installations/${id}/live` });
     expect(queries()).toHaveLength(1);
+  });
+
+  test("invalidate drops the cache of one installation only", async () => {
+    stub.queryRows = [];
+    const other = (
+      await t.store.createInstallation({
+        name: "Scheune",
+        enabled: false,
+        source: { type: "local", directory: "/s" },
+      })
+    ).id;
+    await t.api({ url: `/api/installations/${id}/live` });
+    await t.api({ url: `/api/installations/${other}/live` });
+    liveData.invalidate("Dach");
+    await t.api({ url: `/api/installations/${id}/live` });
+    await t.api({ url: `/api/installations/${other}/live` });
+    expect(queries()).toHaveLength(3);
   });
 
   test("unknown installation is 404, InfluxDB error is 502", async () => {

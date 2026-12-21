@@ -13,7 +13,12 @@ function controllableImport() {
   const run: RunImport = () =>
     new Promise((resolve) => {
       pending.push(() =>
-        resolve({ filesRead: 3, pointsWritten: 1440, lastRecord: DateTime.utc(2021, 3, 1) }),
+        resolve({
+          filesRead: 3,
+          pointsWritten: 1440,
+          lastRecord: DateTime.utc(2021, 3, 1),
+          newestRecord: DateTime.utc(2021, 3, 1),
+        }),
       );
     });
   return { run, releaseAll: () => pending.splice(0).forEach((r) => r()), pending };
@@ -190,7 +195,12 @@ describe("connection tests", () => {
   let ftp: TestFtp;
   let stub: InfluxStub;
   beforeEach(async () => {
-    t = await startTestApp(async () => ({ filesRead: 0, pointsWritten: 0, lastRecord: DateTime.utc() }));
+    t = await startTestApp(async () => ({
+      filesRead: 0,
+      pointsWritten: 0,
+      lastRecord: DateTime.utc(),
+      newestRecord: DateTime.utc(),
+    }));
     ftp = await startFtp(ROOT_DIR, { user: "solar", password: "pw" });
     stub = await startInfluxStub();
   });
@@ -318,7 +328,12 @@ const REAL = process.env.INFLUX_TEST_URL;
 describe.skipIf(!REAL)("connection test against a real InfluxDB 2", () => {
   let t: TestApp;
   beforeEach(async () => {
-    t = await startTestApp(async () => ({ filesRead: 0, pointsWritten: 0, lastRecord: DateTime.utc() }));
+    t = await startTestApp(async () => ({
+      filesRead: 0,
+      pointsWritten: 0,
+      lastRecord: DateTime.utc(),
+      newestRecord: DateTime.utc(),
+    }));
   });
   afterEach(async () => t.close());
   const test_ = (payload: object) => t.api({ method: "POST", url: "/api/influx/test", payload });

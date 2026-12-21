@@ -32,7 +32,13 @@ function fakeImport() {
         name: installation.name,
         at: Date.now(),
         resolve: (r) =>
-          res({ filesRead: 3, pointsWritten: 1440, lastRecord: DateTime.utc(2021, 3, 1, 13), ...r }),
+          res({
+            filesRead: 3,
+            pointsWritten: 1440,
+            lastRecord: DateTime.utc(2021, 3, 1, 12),
+            newestRecord: DateTime.utc(2021, 3, 1, 13),
+            ...r,
+          }),
         reject: rej,
       });
     });

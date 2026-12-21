@@ -42,7 +42,7 @@ const keyOf = (r: Row) => `${str(r.group)}\u0000${str(r.inverter)}`;
 
 /** Read-only queries for the web UI (specs/live-data), cached for 60 s. */
 export class LiveData {
-  private readonly cache = new Map<string, { expires: number; value: Promise<unknown> }>();
+  private readonly cache = new Map<string, { expires: number; value: Promise<unknown>; system: string }>();
 
   constructor(
     private readonly zone: string,
@@ -50,12 +50,17 @@ export class LiveData {
     private readonly now: () => DateTime = () => DateTime.now(),
   ) {}
 
-  private cached<T>(key: string, load: () => Promise<T>): Promise<T> {
+  /** Drops cached answers for one installation, e.g. after an import wrote new data. */
+  invalidate(system: string): void {
+    for (const [k, v] of this.cache) if (v.system === system) this.cache.delete(k);
+  }
+
+  private cached<T>(key: string, system: string, load: () => Promise<T>): Promise<T> {
     const t = Date.now();
     const hit = this.cache.get(key);
     if (hit && hit.expires > t) return hit.value as Promise<T>;
     const value = load();
-    this.cache.set(key, { expires: t + this.cacheMs, value });
+    this.cache.set(key, { expires: t + this.cacheMs, value, system });
     value.catch(() => this.cache.delete(key)); // do not cache failures
     if (this.cache.size > 500) for (const [k, v] of this.cache) if (v.expires <= t) this.cache.delete(k);
     return value;
@@ -70,7 +75,7 @@ export class LiveData {
   }
 
   live(influx: InfluxConfig, system: string): Promise<LiveValues> {
-    return this.cached(`${this.base(influx)}|live|${system}`, async () => {
+    return this.cached(`${this.base(influx)}|live|${system}`, system, async () => {
       const rows = await this.rows(
         influx,
         `from(bucket: ${fluxString(influx.bucket)})
@@ -128,7 +133,7 @@ export class LiveData {
   power(influx: InfluxConfig, system: string, date: string | undefined): Promise<PowerCurve> | null {
     const bounds = this.dayBounds(date);
     if (!bounds) return null;
-    return this.cached(`${this.base(influx)}|power|${system}|${bounds.date}`, async () => {
+    return this.cached(`${this.base(influx)}|power|${system}|${bounds.date}`, system, async () => {
       const rows = await this.rows(
         influx,
         `from(bucket: ${fluxString(influx.bucket)})
@@ -150,22 +155,26 @@ export class LiveData {
   yield(influx: InfluxConfig, system: string, days: number): Promise<DailyYield> {
     const today = this.now().setZone(this.zone).startOf("day");
     const start = today.minus({ days: days - 1 });
-    return this.cached(`${this.base(influx)}|yield|${system}|${days}|${today.toISODate()}`, async () => {
-      const rows = await this.rows(
-        influx,
-        `from(bucket: ${fluxString(influx.bucket)})
+    return this.cached(
+      `${this.base(influx)}|yield|${system}|${days}|${today.toISODate()}`,
+      system,
+      async () => {
+        const rows = await this.rows(
+          influx,
+          `from(bucket: ${fluxString(influx.bucket)})
   |> range(start: ${start.toUTC().toISO()})
   |> filter(fn: (r) => r._measurement == ${fluxString(MEASUREMENT_DAY)} and r.system == ${fluxString(system)} and r._field == "Eday")
   |> keep(columns: ["_time", "_value", "inverter", "group"])`,
-      );
-      const localDate = (r: Row) =>
-        DateTime.fromISO(str(r._time), { zone: "utc" }).setZone(this.zone).toISODate()!;
-      const series = groupSeries(rows, (r) => [localDate(r), num(r._value)]);
-      const totals = new Map<string, number>();
-      for (const s of series) for (const [d, v] of s.points) totals.set(d, (totals.get(d) ?? 0) + v);
-      const total = [...totals.entries()].sort(([a], [b]) => (a < b ? -1 : 1));
-      return { days, total, series };
-    });
+        );
+        const localDate = (r: Row) =>
+          DateTime.fromISO(str(r._time), { zone: "utc" }).setZone(this.zone).toISODate()!;
+        const series = groupSeries(rows, (r) => [localDate(r), num(r._value)]);
+        const totals = new Map<string, number>();
+        for (const s of series) for (const [d, v] of s.points) totals.set(d, (totals.get(d) ?? 0) + v);
+        const total = [...totals.entries()].sort(([a], [b]) => (a < b ? -1 : 1));
+        return { days, total, series };
+      },
+    );
   }
 }
 
