@@ -71,7 +71,7 @@
 
 - [x] 12.1 Replace the `Dockerfile` with a multi-stage node:22-alpine build (server + UI + tests in the build stage, prod dependencies only at runtime, user `node`, `VOLUME /data`, `EXPOSE 8080`, `HEALTHCHECK`). Verify: `docker build .` succeeds, and the container reports healthy with an empty `/data`.
 - [x] 12.2 Update `docker-compose.yml`/`docker-compose.dev.yml` (InfluxDB 2 with `DOCKER_INFLUXDB_INIT_*`, a data volume, port 8080, `ADMIN_PASSWORD`). Verify: `docker compose up` starts both services, the UI is reachable, and an installation pointing at a local fixture directory imports data visible in InfluxDB.
-- [ ] 12.3 Update `pr-ci.yml` (setup-node, `npm ci`, `npm run lint`, `npm test`, `npm run build:web`, docker build) and keep `pipeline.yml`/`release.yml` building amd64/arm64/arm/v7. Verify: CI on the PR is green, including the arm/v7 build.
+- [x] 12.3 Update `pr-ci.yml` (setup-node, `npm ci`, `npm run lint`, `npm test`, `npm run build:web`, docker build) and keep `pipeline.yml`/`release.yml` building amd64/arm64/arm/v7. Verify: CI on the PR is green, including the arm/v7 build.
 - [x] 12.4 Rewrite `integration-test.sh`/`docker-compose.test.yml` for InfluxDB 2: start with `DIRECTORY=/data` pointing at the fixtures, wait until `/api/status` reports success (with `ADMIN_PASSWORD` set), and assert the point count with a Flux query. Verify: the script exits 0 locally.
 
 ## 13. Remove Python and update docs
