@@ -244,7 +244,7 @@ describe("one-time import from environment", () => {
     FTP_HOST: "10.0.0.5",
     FTP_DIRECTORY: "/",
     FTP_USERNAME: "solar",
-    FTP_PASSWORD: "pw",
+    FTP_PASSWORD: "Legacy-FTP-Secret",
     INFLUXDB_HOST: "http://influxdb",
     INFLUXDB_ORG: "home",
     INFLUXDB_BUCKET: "solar",
@@ -260,10 +260,10 @@ describe("one-time import from environment", () => {
       name: "PV-Anlage",
       enabled: true,
       intervalSeconds: 600,
-      source: { type: "ftp", host: "10.0.0.5", port: 21, username: "solar", password: "pw", directory: "/" },
+      source: { type: "ftp", host: "10.0.0.5", port: 21, username: "solar", password: "Legacy-FTP-Secret", directory: "/" },
     });
     expect(store.influx).toEqual({ url: "http://influxdb:8086", org: "home", bucket: "solar", token: "t" });
-    expect(notices.join("\n")).not.toContain("pw");
+    expect(notices.join("\n")).not.toContain("Legacy-FTP-Secret");
     expect((await ConfigStore.load(dir)).installations).toHaveLength(1);
   });
 
