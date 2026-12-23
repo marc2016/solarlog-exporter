@@ -1,0 +1,13 @@
+.git
+node_modules
+dist
+web/dist
+data
+screenshots
+test-results
+playwright-report
+coverage
+.env
+*.log
+solarlog_exporter
+__pycache__

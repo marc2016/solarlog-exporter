@@ -1,0 +1,81 @@
+import { fileURLToPath } from "node:url";
+import type { FastifyInstance } from "fastify";
+import { openConfig } from "./config/migrateFromEnv.ts";
+import type { ConfigStore } from "./config/store.ts";
+import type { Env } from "./env.ts";
+import { buildApp, type AppState } from "./http/app.ts";
+import { registerConfigRoutes } from "./http/routes/config.ts";
+import { registerLiveRoutes } from "./http/routes/live.ts";
+import { registerStatusRoutes } from "./http/routes/status.ts";
+import { LiveData } from "./influx/live.ts";
+import { runImport } from "./import/runImport.ts";
+import { Scheduler } from "./import/scheduler.ts";
+import type { Logger } from "./log.ts";
+
+export const DEFAULT_WEB_DIR = fileURLToPath(new URL("../web/dist", import.meta.url));
+
+export interface Server {
+  app: FastifyInstance;
+  store: ConfigStore;
+  scheduler: Scheduler;
+  /** Stops imports (waiting up to `timeoutMs`) and the HTTP server. */
+  shutdown(timeoutMs?: number): Promise<void>;
+}
+
+/** Wires configuration, scheduler and HTTP server, and starts listening. */
+export async function startServer(
+  env: Env,
+  processEnv: NodeJS.ProcessEnv,
+  logger: Logger,
+  webDir = DEFAULT_WEB_DIR,
+): Promise<Server> {
+  const { store, notices } = await openConfig(env.dataDir, processEnv);
+  for (const n of notices) logger.info(n);
+  if (!env.adminPassword)
+    logger.warn("ADMIN_PASSWORD is not set: the web UI and API are locked. Imports keep running.");
+
+  const live = new LiveData(env.timezone);
+  const scheduler = new Scheduler(
+    store,
+    async (installation, influx, log, signal) => {
+      try {
+        return await runImport(installation, influx, { zone: env.timezone, logger: log, signal });
+      } finally {
+        live.invalidate(installation.name); // the UI shows the new data at once
+      }
+    },
+    logger,
+  );
+  const state: AppState = { shuttingDown: false };
+  const app = await buildApp(
+    {
+      logger,
+      adminPassword: env.adminPassword,
+      trustProxy: env.trustProxy,
+      timezone: env.timezone,
+      webDir,
+      routes: (a) => {
+        registerConfigRoutes(a, { store });
+        registerStatusRoutes(a, scheduler);
+        registerLiveRoutes(a, store, live);
+      },
+    },
+    state,
+  );
+  await app.listen({ host: "0.0.0.0", port: env.httpPort });
+  scheduler.start();
+  logger.info(`${store.installations.length} installation(s) configured; web UI on port ${env.httpPort}`);
+
+  let stopping: Promise<void> | undefined;
+  const shutdown = (timeoutMs = 30_000) =>
+    (stopping ??= (async () => {
+      state.shuttingDown = true;
+      logger.info("Shutting down");
+      const closing = app.close(); // stop accepting connections
+      const finished = await scheduler.stop(timeoutMs);
+      if (!finished) logger.warn(`Imports still running after ${timeoutMs / 1000} s, exiting anyway`);
+      await closing;
+    })());
+
+  return { app, store, scheduler, shutdown };
+}
